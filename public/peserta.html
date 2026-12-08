@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bel Peserta — Cerdas Cermat</title>
+  <style>
+    :root {
+      --font-sans: "Plus Jakarta Sans", "Nunito", "SF Pro Rounded", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font-sans);
+      background: linear-gradient(160deg, #fff9eb 0%, #f8fafc 45%, #eef6ff 100%);
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    .screen {
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 14px;
+      gap: 12px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* TEAM SELECTOR */
+    .select-header {
+      text-align: center;
+      padding: 8px 4px 4px;
+    }
+
+    .select-header h1 {
+      font-size: 1.25rem;
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
+
+    .select-header p {
+      font-size: 0.84rem;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .room-pill {
+      display: inline-block;
+      margin-top: 6px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .team-pick-btn {
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 12px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+      transition: transform 0.12s, border-color 0.15s;
+      font-family: inherit;
+    }
+
+    .team-pick-btn:active { transform: scale(0.95); }
+
+    .pick-circle {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      color: #fff;
+      font-weight: 900;
+      font-size: 1.1rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .pick-name {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #0f172a;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .pick-status {
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: #059669;
+    }
+
+    /* BUZZER SCREEN */
+    .phone-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 10px 12px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    .my-team-info {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .my-badge {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      color: #fff;
+      font-weight: 900;
+      font-size: 1rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .my-name {
+      font-size: 0.96rem;
+      font-weight: 900;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .my-sub {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #64748b;
+    }
+
+    .score-chip {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .score-chip-val {
+      font-size: 1.35rem;
+      font-weight: 900;
+      line-height: 1;
+      color: #1d4ed8;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .score-chip-lbl {
+      font-size: 0.66rem;
+      font-weight: 800;
+      color: #64748b;
+      text-transform: uppercase;
+    }
+
+    .buzzer-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 8px 0;
+    }
+
+    .status-banner {
+      width: 100%;
+      text-align: center;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      background: #f1f5f9;
+      color: #475569;
+      border: 1.5px solid #e2e8f0;
+    }
+
+    .status-banner.open {
+      background: #ecfdf5;
+      color: #065f46;
+      border-color: #6ee7b7;
+    }
+
+    .status-banner.winner {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #f59e0b;
+    }
+
+    .status-banner.queued {
+      background: #eff6ff;
+      color: #1e40af;
+      border-color: #93c5fd;
+    }
+
+    .status-banner.locked-out {
+      background: #fef2f2;
+      color: #991b1b;
+      border-color: #fecaca;
+    }
+
+    .big-buzzer {
+      width: min(230px, 68vw);
+      height: min(230px, 68vw);
+      border-radius: 50%;
+      border: 8px solid #e2e8f0;
+      background: linear-gradient(160deg, #cbd5e1, #94a3b8);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1.15rem;
+      font-weight: 900;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: not-allowed;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14), inset 0 -8px 0 rgba(0, 0, 0, 0.12);
+      transition: transform 0.08s, background 0.15s, border-color 0.15s, box-shadow 0.15s;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .big-buzzer .icon {
+      font-size: 3rem;
+      line-height: 1;
+    }
+
+    .big-buzzer.ready {
+      cursor: pointer;
+      border-color: #a7f3d0;
+      background: linear-gradient(160deg, #22c55e, #059669);
+      box-shadow: 0 16px 34px rgba(16, 185, 129, 0.42), inset 0 -8px 0 rgba(0, 0, 0, 0.18);
+      animation: readyPulse 1.1s infinite;
+    }
+
+    .big-buzzer.ready:active {
+      transform: scale(0.93) translateY(4px);
+      box-shadow: 0 6px 14px rgba(16, 185, 129, 0.35), inset 0 -2px 0 rgba(0, 0, 0, 0.18);
+    }
+
+    @keyframes readyPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45), 0 14px 30px rgba(16, 185, 129, 0.35); }
+      50% { box-shadow: 0 0 0 14px rgba(16, 185, 129, 0), 0 14px 30px rgba(16, 185, 129, 0.35); }
+    }
+
+    .big-buzzer.winner {
+      border-color: #fde68a;
+      background: linear-gradient(160deg, #fbbf24, #f59e0b);
+      box-shadow: 0 14px 32px rgba(245, 158, 11, 0.45), inset 0 -6px 0 rgba(0, 0, 0, 0.14);
+    }
+
+    .big-buzzer.queued {
+      border-color: #bfdbfe;
+      background: linear-gradient(160deg, #60a5fa, #2563eb);
+    }
+
+    .big-buzzer.locked-out {
+      border-color: #fecaca;
+      background: linear-gradient(160deg, #f87171, #dc2626);
+    }
+
+    .footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #64748b;
+      padding: 4px 2px;
+    }
+
+    .switch-btn {
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #2563eb;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+
+    /* Compact layout when embedded in split-screen simulator */
+    @media (max-height: 440px) {
+      .screen {
+        padding: 8px 10px;
+        gap: 6px;
+      }
+      .phone-top {
+        padding: 6px 10px;
+        border-radius: 12px;
+      }
+      .my-badge {
+        width: 30px;
+        height: 30px;
+        font-size: 0.85rem;
+        border-radius: 9px;
+      }
+      .my-name { font-size: 0.86rem; }
+      .my-sub { font-size: 0.68rem; }
+      .score-chip-val { font-size: 1.12rem; }
+      .buzzer-stage {
+        gap: 8px;
+        padding: 2px 0;
+      }
+      .status-banner {
+        padding: 6px 10px;
+        font-size: 0.76rem;
+        border-radius: 10px;
+      }
+      .big-buzzer {
+        width: 118px;
+        height: 118px;
+        border-width: 5px;
+        font-size: 0.78rem;
+        gap: 2px;
+      }
+      .big-buzzer .icon {
+        font-size: 1.9rem;
+      }
+      .footer-bar {
+        padding: 0;
+        font-size: 0.68rem;
+      }
+      .switch-btn {
+        font-size: 0.68rem;
+        padding: 2px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- TEAM PICKER SCREEN -->
+  <div class="screen" id="pickerScreen">
+    <div class="select-header">
+      <h1>🖐️ Bel Cerdas Cermat</h1>
+      <p>Pilih kelompokmu untuk masuk ke arena rebutan</p>
+      <span class="room-pill">Ruang: <strong id="pickerRoomCode">LCC1</strong></span>
+    </div>
+    <div class="team-grid" id="teamGrid"></div>
+  </div>
+
+  <!-- ACTIVE BUZZER SCREEN -->
+  <div class="screen hidden" id="buzzerScreen">
+    <div class="phone-top">
+      <div class="my-team-info">
+        <div class="my-badge" id="myBadge">1</div>
+        <div style="min-width:0">
+          <div class="my-name" id="myName">Kelompok 1</div>
+          <div class="my-sub" id="myRankText">Peringkat #1</div>
+        </div>
+      </div>
+      <div class="score-chip">
+        <div class="score-chip-val" id="myScore">0</div>
+        <div class="score-chip-lbl">Skor</div>
+      </div>
+    </div>
+
+    <div class="buzzer-stage">
+      <div class="status-banner" id="statusBanner">🔒 Menunggu panitia membuka rebutan...</div>
+
+      <button class="big-buzzer" id="bigBuzzer" disabled>
+        <span class="icon" id="buzzerEmoji">🔒</span>
+        <span id="buzzerText">TERKUNCI</span>
+      </button>
+    </div>
+
+    <div class="footer-bar">
+      <span id="connStatus">● Terhubung Real-Time</span>
+      <button class="switch-btn" id="switchTeamBtn">Ganti Kelompok</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const params = new URLSearchParams(window.location.search);
+      const roomCode = (params.get("room") || "LCC1").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || "LCC1";
+      const presetTeam = Number(params.get("team")) || 0;
+      const clientId = "p-" + Math.random().toString(16).slice(2, 10);
+
+      document.getElementById("pickerRoomCode").textContent = roomCode;
+
+      let state = null;
+      let myTeamId = presetTeam >= 1 && presetTeam <= 9 ? presetTeam : 0;
+      let es = null;
+
+      let audioCtx = null;
+      function beep(freq, dur) {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.value = freq;
+          g.gain.setValueAtTime(0.18, audioCtx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+          osc.connect(g);
+          g.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + dur + 0.02);
+        } catch {}
+      }
+
+      function connectSSE() {
+        if (es) es.close();
+        const url = `/api/events?room=${encodeURIComponent(roomCode)}&role=${myTeamId ? "peserta" : "host"}&teamId=${myTeamId}&clientId=${encodeURIComponent(clientId)}`;
+        es = new EventSource(url);
+        es.onopen = () => {
+          document.getElementById("connStatus").textContent = "● Terhubung Real-Time";
+        };
+        es.onerror = () => {
+          document.getElementById("connStatus").textContent = "○ Menyambung ulang...";
+        };
+        es.addEventListener("state", (e) => {
+          try {
+            state = JSON.parse(e.data);
+            render();
+          } catch {}
+        });
+      }
+
+      function selectTeam(id) {
+        myTeamId = id;
+        document.getElementById("pickerScreen").classList.add("hidden");
+        document.getElementById("buzzerScreen").classList.remove("hidden");
+        connectSSE();
+        render();
+      }
+
+      function computeRank(teamId) {
+        if (!state) return 1;
+        const sorted = [...state.teams].sort((a, b) => b.score - a.score || a.id - b.id);
+        let rank = 1;
+        for (let i = 0; i < sorted.length; i++) {
+          if (i > 0 && sorted[i].score < sorted[i - 1].score) rank = i + 1;
+          if (sorted[i].id === teamId) return rank;
+        }
+        return 1;
+      }
+
+      function render() {
+        if (!state) return;
+
+        if (!myTeamId) {
+          document.getElementById("pickerScreen").classList.remove("hidden");
+          document.getElementById("buzzerScreen").classList.add("hidden");
+          const grid = document.getElementById("teamGrid");
+          grid.innerHTML = "";
+          state.teams.forEach((t) => {
+            const btn = document.createElement("button");
+            btn.className = "team-pick-btn";
+            btn.innerHTML = `
+              <div class="pick-circle" style="background:${t.color}">${t.badge}</div>
+              <div class="pick-name">${t.name}</div>
+              <div class="pick-status">${t.connectedCount > 0 ? `● ${t.connectedCount} HP aktif` : "Siap dipilih"}</div>
+            `;
+            btn.addEventListener("click", () => selectTeam(t.id));
+            grid.appendChild(btn);
+          });
+          return;
+        }
+
+        document.getElementById("pickerScreen").classList.add("hidden");
+        document.getElementById("buzzerScreen").classList.remove("hidden");
+
+        const team = state.teams.find((t) => t.id === myTeamId);
+        if (!team) return;
+
+        document.getElementById("myBadge").style.background = team.color;
+        document.getElementById("myBadge").textContent = team.badge;
+        document.getElementById("myName").textContent = team.name;
+        document.getElementById("myScore").textContent = team.score.toLocaleString("id-ID");
+        document.getElementById("myRankText").textContent = `Peringkat #${computeRank(team.id)} • ✓${team.correctCount} ✕${team.wrongCount}`;
+
+        const banner = document.getElementById("statusBanner");
+        const btn = document.getElementById("bigBuzzer");
+        const emoji = document.getElementById("buzzerEmoji");
+        const txt = document.getElementById("buzzerText");
+
+        banner.className = "status-banner";
+        btn.className = "big-buzzer";
+
+        const myBuzzIdx = state.buzzQueue.findIndex((b) => b.teamId === myTeamId);
+        const myBuzz = myBuzzIdx !== -1 ? state.buzzQueue[myBuzzIdx] : null;
+        const activeBuzz = state.buzzQueue[state.activeResponderIndex] || null;
+        const isMyTurn = activeBuzz && activeBuzz.teamId === myTeamId;
+
+        if (team.lockedOut) {
+          banner.classList.add("locked-out");
+          banner.textContent = "❌ Jawaban salah — tunggu soal berikutnya";
+          btn.classList.add("locked-out");
+          btn.disabled = true;
+          emoji.textContent = "⏳";
+          txt.textContent = "TUNGGU SOAL";
+        } else if (state.buzzerState !== "open") {
+          banner.textContent = "🔒 Menunggu panitia membuka rebutan...";
+          btn.disabled = true;
+          emoji.textContent = "🔒";
+          txt.textContent = "TERKUNCI";
+        } else if (isMyTurn) {
+          banner.classList.add("winner");
+          banner.textContent = myBuzz.rank === 1
+            ? `🏆 KAMU TERCEPAT #1! (${(myBuzz.reactionMs / 1000).toFixed(2)} detik)`
+            : `📣 GILIRAN KAMU MENJAWAB! (Urutan #${myBuzz.rank})`;
+          btn.classList.add("winner");
+          btn.disabled = true;
+          emoji.textContent = "🏆";
+          txt.textContent = "GILIRANMU!";
+        } else if (myBuzz) {
+          const leader = state.teams.find((t) => t.id === (activeBuzz ? activeBuzz.teamId : state.buzzQueue[0].teamId));
+          banner.classList.add("queued");
+          banner.textContent = `⏱️ Urutan #${myBuzz.rank} (+${(myBuzz.diffMs / 1000).toFixed(2)}d) • Tercepat: ${leader ? leader.name : ""}`;
+          btn.classList.add("queued");
+          btn.disabled = true;
+          emoji.textContent = `#${myBuzz.rank}`;
+          txt.textContent = "DALAM ANTREAN";
+        } else {
+          banner.classList.add("open");
+          banner.textContent = activeBuzz
+            ? `⚡ Masih bisa masuk antrean! (#1 saat ini: ${state.teams.find((t) => t.id === activeBuzz.teamId)?.name || ""})`
+            : "🟢 REBUTAN DIBUKA! TEKAN SEKARANG!";
+          btn.classList.add("ready");
+          btn.disabled = false;
+          emoji.textContent = "🖐️";
+          txt.textContent = "ACUNG TANGAN!";
+        }
+      }
+
+      async function triggerBuzz() {
+        const btn = document.getElementById("bigBuzzer");
+        if (btn.disabled || !myTeamId) return;
+        btn.disabled = true;
+        if (navigator.vibrate) navigator.vibrate([60, 30, 80]);
+        beep(920, 0.16);
+        try {
+          await fetch("/api/buzz", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ room: roomCode, teamId: myTeamId, clientId })
+          });
+        } catch {}
+      }
+
+      // Use pointerdown for instant 0ms mobile touch latency
+      document.getElementById("bigBuzzer").addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        triggerBuzz();
+      });
+
+      document.getElementById("switchTeamBtn").addEventListener("click", () => {
+        myTeamId = 0;
+        connectSSE();
+        render();
+      });
+
+      connectSSE();
+    })();
+  </script>
+</body>
+</html>

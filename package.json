@@ -1,0 +1,12 @@
+{
+  "name": "cerdas-cermat-online",
+  "version": "1.0.0",
+  "description": "Aplikasi Papan Skor 9 Kelompok + Bel Rebutan HP Real-Time (Online & Lokal)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulasi Cerdas Cermat — Panitia & HP Peserta</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      font-family: "Plus Jakarta Sans", "Nunito", "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      overflow: hidden;
+    }
+
+    .sim-shell {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sim-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 8px 14px;
+      background: linear-gradient(90deg, #1e293b 0%, #0f172a 100%);
+      border-bottom: 1px solid #334155;
+    }
+
+    .sim-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.92rem;
+      font-weight: 800;
+    }
+
+    .sim-badge {
+      background: #f59e0b;
+      color: #0f172a;
+      font-size: 0.7rem;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .sim-guide {
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    .sim-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .s-btn {
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #f8fafc;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .s-btn:hover { background: #334155; transform: translateY(-1px); }
+
+    .s-btn.primary {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+    }
+
+    .s-btn.accent {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .sim-workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      min-height: 0;
+    }
+
+    .host-pane {
+      position: relative;
+      background: #fff9eb;
+      border-right: 2px solid #334155;
+      min-height: 0;
+    }
+
+    .host-pane iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    .phones-pane {
+      background: #111827;
+      display: flex;
+      flex-direction: column;
+      padding: 10px;
+      gap: 10px;
+      overflow-y: auto;
+    }
+
+    .phones-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #94a3b8;
+      padding: 0 2px;
+    }
+
+    .phone-frame {
+      flex: 1;
+      min-height: 290px;
+      background: #020617;
+      border: 3px solid #334155;
+      border-radius: 24px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    }
+
+    .phone-notch {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #e2e8f0;
+    }
+
+    .phone-select {
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 7px;
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+
+    .phone-frame iframe {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: #fff;
+    }
+
+    @media (max-width: 1000px) {
+      html, body { overflow: auto; }
+      .sim-shell { height: auto; min-height: 100vh; }
+      .sim-workspace { grid-template-columns: 1fr; }
+      .host-pane { height: 760px; border-right: none; border-bottom: 2px solid #334155; }
+      .phones-pane { flex-direction: row; flex-wrap: wrap; }
+      .phone-frame { min-width: 280px; height: 420px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sim-shell">
+    <header class="sim-bar">
+      <div class="sim-title">
+        <span class="sim-badge">Simulasi Live</span>
+        <span>Papan Skor Panitia (Kiri) + HP Peserta Real-Time (Kanan)</span>
+      </div>
+      <div class="sim-guide">
+        Coba klik <strong>"🤖 Simulasi 9 Tim Rebutan"</strong> atau tekan tombol di HP kanan setelah klik <strong>"🟢 Buka Rebutan"</strong>!
+      </div>
+      <div class="sim-actions">
+        <button class="s-btn primary" id="simRaceBtn">🤖 Simulasi 9 Tim Rebutan</button>
+        <a class="s-btn accent" id="openHostLink" href="/host?room=LCC1" target="_blank">🖥️ Layar Panitia Penuh</a>
+        <a class="s-btn" id="openPesertaLink" href="/peserta?room=LCC1" target="_blank">📱 Tab HP Peserta</a>
+      </div>
+    </header>
+
+    <div class="sim-workspace">
+      <section class="host-pane">
+        <iframe id="hostFrame" src="/host?room=LCC1" title="Layar Panitia"></iframe>
+      </section>
+
+      <aside class="phones-pane">
+        <div class="phones-header">
+          <span>📱 SIMULASI 2 HP PESERTA (LIVE)</span>
+          <span>Ruang: <strong id="simRoomLabel">LCC1</strong></span>
+        </div>
+
+        <div class="phone-frame">
+          <div class="phone-notch">
+            <span>📱 HP Peserta A</span>
+            <select class="phone-select" id="phoneASelect" aria-label="Pilih Kelompok HP A"></select>
+          </div>
+          <iframe id="phoneAFrame" src="/peserta?room=LCC1&team=1" title="HP Peserta A"></iframe>
+        </div>
+
+        <div class="phone-frame">
+          <div class="phone-notch">
+            <span>📱 HP Peserta B</span>
+            <select class="phone-select" id="phoneBSelect" aria-label="Pilih Kelompok HP B"></select>
+          </div>
+          <iframe id="phoneBFrame" src="/peserta?room=LCC1&team=2" title="HP Peserta B"></iframe>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const params = new URLSearchParams(window.location.search);
+      const room = (params.get("room") || "LCC1").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || "LCC1";
+
+      document.getElementById("simRoomLabel").textContent = room;
+      document.getElementById("hostFrame").src = `/host?room=${encodeURIComponent(room)}`;
+      document.getElementById("openHostLink").href = `/host?room=${encodeURIComponent(room)}`;
+      document.getElementById("openPesertaLink").href = `/peserta?room=${encodeURIComponent(room)}`;
+
+      function populateSelect(sel, defaultTeam) {
+        for (let i = 1; i <= 9; i++) {
+          const opt = document.createElement("option");
+          opt.value = i;
+          opt.textContent = `Kelompok ${i}`;
+          if (i === defaultTeam) opt.selected = true;
+          sel.appendChild(opt);
+        }
+      }
+
+      const selA = document.getElementById("phoneASelect");
+      const selB = document.getElementById("phoneBSelect");
+      const frameA = document.getElementById("phoneAFrame");
+      const frameB = document.getElementById("phoneBFrame");
+
+      populateSelect(selA, 1);
+      populateSelect(selB, 2);
+
+      frameA.src = `/peserta?room=${encodeURIComponent(room)}&team=1`;
+      frameB.src = `/peserta?room=${encodeURIComponent(room)}&team=2`;
+
+      selA.addEventListener("change", () => {
+        frameA.src = `/peserta?room=${encodeURIComponent(room)}&team=${selA.value}`;
+      });
+      selB.addEventListener("change", () => {
+        frameB.src = `/peserta?room=${encodeURIComponent(room)}&team=${selB.value}`;
+      });
+
+      document.getElementById("simRaceBtn").addEventListener("click", async () => {
+        await fetch("/api/sim/race", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ room })
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
